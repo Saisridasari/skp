@@ -82,12 +82,79 @@
     let currentCategory = 'all';
     let currentQuery = '';
 
+    // ===== PRODUCT CATEGORY DETAILS METADATA =====
+    const categoryDetails = {
+        drinking: {
+            desc: 'Precision injection-molded poultry drinking equipment engineered from heavy-duty food-grade UV-stabilised plastic for hygienic, spill-free hydration across all bird growth stages.',
+            specs: [
+                'Heavy-duty virgin food-grade, non-toxic plastic construction',
+                'Ergonomic anti-spill & easy-to-clean hygienic design',
+                'Engineered for high humidity and intensive daily farm use',
+                'Spare parts & accessories readily available factory-direct'
+            ]
+        },
+        feeding: {
+            desc: 'Durable, bird-friendly poultry feeders designed to minimize feed wastage, ensure uniform feed distribution, and support healthy weight gain from day-old chicks to adult birds.',
+            specs: [
+                'Zero-wastage feed-saving lip & grill geometry',
+                'UV-stabilised impact-resistant polymer construction',
+                'Easy assembly, suspension adjustment, and sanitization',
+                'Ideal for broilers, layers, and breeder farms'
+            ]
+        },
+        climate: {
+            desc: 'High-efficiency poultry shed cooling and ventilation solutions engineered to maintain optimal temperature, airflow, and humidity levels in Indian summer and closed-house environments.',
+            specs: [
+                'Engineered for maximum airflow and uniform shed cooling',
+                'Corrosion-resistant components built for humid farm sheds',
+                'Reduces heat stress and improves bird FCR & livability',
+                'Backed by SKPE installation guidance & after-sales support'
+            ]
+        },
+        transport: {
+            desc: 'Heavy-duty injection-molded crates and trays built for safe, ventilated, and stackable transport of eggs, day-old chicks, and live birds with minimal transit stress.',
+            specs: [
+                'Reinforced ribs for high load-bearing stacking strength',
+                'Smooth ventilated interiors to prevent bird injury',
+                'Easy to wash and disinfect between farm batches',
+                'Tested for 5+ years of rigorous commercial farm logistics'
+            ]
+        },
+        brooding: {
+            desc: 'Reliable thermal brooding systems engineered to deliver consistent, uniform warmth for day-old chicks, reducing early chick mortality and ensuring strong early growth.',
+            specs: [
+                'Uniform heat distribution across the brooding zone',
+                'Energy-efficient heating with dependable thermal control',
+                'Sturdy farm-grade housing for safe daily operation',
+                'Suitable for commercial broiler and layer chick sheds'
+            ]
+        },
+        other: {
+            desc: 'Essential poultry farm management, biosecurity, vaccination, and beak-trimming tools manufactured and supplied for efficient day-to-day flock care and farm sanitization.',
+            specs: [
+                'Designed for fast, hygienic daily farm operations',
+                'Durable heavy-duty build for long operational life',
+                'Supports strict farm biosecurity and flock health',
+                'Factory-direct pricing and ready spare-part support'
+            ]
+        },
+        ec: {
+            desc: 'Complete Environment Controlled (EC) closed-house poultry farm systems — designed, supplied, and installed in-house by SKPE across Telangana, Andhra Pradesh, and pan-India.',
+            specs: [
+                'Engineered for high-density closed-house EC poultry sheds',
+                'Seamless integration with fans, pads, nipple lines & feeders',
+                'Automated climate & feeding precision to maximize FCR',
+                'Supported by SKPE EC Farm specialists (+91 9246659508)'
+            ]
+        }
+    };
+
     function renderProducts() {
         const grid = document.getElementById('products-grid');
         if (!grid) return;
 
         const q = currentQuery.trim().toLowerCase();
-        const list = products.filter(p => {
+        const list = products.map((p, idx) => ({ ...p, idx })).filter(p => {
             const catMatch = currentCategory === 'all' || p.cat === currentCategory;
             const textMatch = !q || p.name.toLowerCase().includes(q) || p.catLabel.toLowerCase().includes(q);
             return catMatch && textMatch;
@@ -110,19 +177,19 @@
                 : `<div class="text-center text-crimson"><i class="fas ${p.fallbackIcon || 'fa-box'} fa-4x mb-2"></i><div class="small fw-semibold text-navy">SKPE Precision Gear</div></div>`;
 
             return `
-                <div class="col-sm-6 col-md-4 col-lg-3">
+                <div class="col-6 col-md-4 col-lg-3">
                     <div class="product-card">
-                        <div class="product-img-stage">
+                        <div class="product-img-stage" style="cursor: pointer;" onclick="openProductDetail(${p.idx})">
                             <span class="product-cat-badge">${p.catLabel}</span>
                             ${mediaHtml}
                         </div>
-                        <div class="p-3 d-flex flex-column justify-content-between flex-grow-1">
-                            <h6 class="fw-bold text-navy mb-3" style="min-height: 40px;">${p.name}</h6>
+                        <div class="p-2 p-sm-3 d-flex flex-column justify-content-between flex-grow-1">
+                            <h6 class="fw-bold text-navy mb-2 mb-sm-3 small-mobile-title" style="min-height: 38px; cursor: pointer;" onclick="openProductDetail(${p.idx})">${p.name}</h6>
                             <div class="d-flex gap-2">
-                                <a href="${p.url}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm rounded-pill flex-grow-1 fw-semibold">
+                                <button type="button" class="btn btn-outline-primary btn-sm rounded-pill flex-grow-1 fw-semibold" onclick="openProductDetail(${p.idx})">
                                     Details <i class="fas fa-arrow-right ms-1"></i>
-                                </a>
-                                <button type="button" class="btn btn-primary btn-sm rounded-pill px-3" onclick="quickEnquire('${p.name.replace(/'/g, "\\'")}', '${p.catLabel}')" title="Quick Enquire">
+                                </button>
+                                <button type="button" class="btn btn-primary btn-sm rounded-pill px-2 px-sm-3" onclick="quickEnquire('${p.name.replace(/'/g, "\\'")}', '${p.catLabel}')" title="Quick Enquire">
                                     <i class="fas fa-paper-plane"></i>
                                 </button>
                             </div>
@@ -132,6 +199,38 @@
             `;
         }).join('');
     }
+
+    window.openProductDetail = function (idx) {
+        const p = products[idx];
+        const modalEl = document.getElementById('productDetailModal');
+        if (!p || !modalEl) return;
+
+        const info = categoryDetails[p.cat] || categoryDetails.other;
+        document.getElementById('pdModalCategory').textContent = p.catLabel + ' Equipment';
+        document.getElementById('pdModalTitle').textContent = p.name;
+        document.getElementById('pdModalDesc').textContent = info.desc;
+
+        const imgWrap = document.getElementById('pdModalImgWrap');
+        imgWrap.innerHTML = p.img
+            ? `<img src="${p.img}" alt="${p.name}">`
+            : `<div class="text-center text-crimson"><i class="fas ${p.fallbackIcon || 'fa-box'} fa-5x mb-2"></i><div class="fw-bold text-navy">${p.name}</div></div>`;
+
+        document.getElementById('pdModalSpecs').innerHTML = info.specs.map(s =>
+            `<li class="mb-2 d-flex align-items-start gap-2"><i class="fas fa-check-circle text-crimson mt-1"></i><span>${s}</span></li>`
+        ).join('');
+
+        const waText = encodeURIComponent(`Hi SKPE, I would like price & details for: ${p.name} (${p.catLabel}).`);
+        document.getElementById('pdModalWaBtn').href = `https://wa.me/919246659508?text=${waText}`;
+
+        const enqBtn = document.getElementById('pdModalEnquireBtn');
+        enqBtn.onclick = function () {
+            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modal.hide();
+            setTimeout(() => window.quickEnquire(p.name, p.catLabel), 250);
+        };
+
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    };
 
     window.filterProducts = function (cat, btn) {
         currentCategory = cat;
@@ -254,13 +353,18 @@
         ];
 
         let idx = 0;
+        let paused = false;
+
         container.innerHTML = `
             <div class="position-relative w-100 h-100 bg-black overflow-hidden">
-                <img id="reelImg" src="${slides[0].img}" alt="${slides[0].caption}" class="w-100 h-100" style="object-fit: cover; transition: opacity 0.6s ease, transform 4s ease; transform: scale(1.04);">
-                <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(2,26,66,0.92) 0%, transparent 55%);display:flex;flex-direction:column;justify-content:flex-end;padding:24px;">
+                <img id="reelImg" src="${slides[0].img}" alt="${slides[0].caption}" class="w-100 h-100" style="object-fit: cover; transition: opacity 0.55s ease, transform 3.2s ease; transform: scale(1.04);">
+                <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(2,26,66,0.92) 0%, transparent 55%);display:flex;flex-direction:column;justify-content:flex-end;padding:20px;">
                     <span class="badge bg-warning text-dark align-self-start mb-2"><i class="fas fa-film me-1"></i> SKPE LIVE SHOWCASE REEL</span>
-                    <h5 id="reelCaption" class="text-white fw-bold mb-1">${slides[0].caption}</h5>
-                    <div class="d-flex align-items-center gap-2 mt-2">
+                    <h5 id="reelCaption" class="text-white fw-bold mb-2">${slides[0].caption}</h5>
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" id="reelPrevBtn" class="btn btn-sm btn-outline-light rounded-circle" style="width:30px;height:30px;padding:0;" aria-label="Previous frame"><i class="fas fa-step-backward" style="font-size:11px;"></i></button>
+                        <button type="button" id="reelPauseBtn" class="btn btn-sm btn-warning rounded-circle" style="width:30px;height:30px;padding:0;" aria-label="Pause or play"><i class="fas fa-pause" style="font-size:11px;"></i></button>
+                        <button type="button" id="reelNextBtn" class="btn btn-sm btn-outline-light rounded-circle" style="width:30px;height:30px;padding:0;" aria-label="Next frame"><i class="fas fa-step-forward" style="font-size:11px;"></i></button>
                         <div class="progress flex-grow-1" style="height: 5px; background: rgba(255,255,255,0.2);">
                             <div id="reelProgress" class="progress-bar bg-warning" style="width: 20%; transition: width 0.5s ease;"></div>
                         </div>
@@ -270,26 +374,43 @@
             </div>
         `;
 
-        reelTimer = setInterval(() => {
-            const imgEl = document.getElementById('reelImg');
-            const capEl = document.getElementById('reelCaption');
-            const progEl = document.getElementById('reelProgress');
-            const cntEl = document.getElementById('reelCounter');
+        const showSlide = (nextIdx) => {
+            const imgEl = container.querySelector('#reelImg');
+            const capEl = container.querySelector('#reelCaption');
+            const progEl = container.querySelector('#reelProgress');
+            const cntEl = container.querySelector('#reelCounter');
             if (!imgEl) {
                 stopReelLoop();
                 return;
             }
-            idx = (idx + 1) % slides.length;
-            imgEl.style.opacity = '0.3';
+            idx = (nextIdx + slides.length) % slides.length;
+            imgEl.style.opacity = '0.35';
             setTimeout(() => {
-                if (!document.getElementById('reelImg')) return;
+                if (!container.querySelector('#reelImg')) return;
                 imgEl.src = slides[idx].img;
                 capEl.textContent = slides[idx].caption;
                 progEl.style.width = `${((idx + 1) / slides.length) * 100}%`;
                 cntEl.textContent = `${idx + 1} / ${slides.length}`;
                 imgEl.style.opacity = '1';
-            }, 250);
+            }, 220);
+        };
+
+        container.querySelector('#reelPrevBtn').onclick = () => showSlide(idx - 1);
+        container.querySelector('#reelNextBtn').onclick = () => showSlide(idx + 1);
+        container.querySelector('#reelPauseBtn').onclick = function () {
+            paused = !paused;
+            this.innerHTML = paused ? '<i class="fas fa-play" style="font-size:11px;"></i>' : '<i class="fas fa-pause" style="font-size:11px;"></i>';
+        };
+
+        reelTimer = setInterval(() => {
+            if (!paused) showSlide(idx + 1);
         }, 3200);
+    }
+
+    function buildYoutubeSrc(videoId, autoplay) {
+        const origin = encodeURIComponent(window.location.origin);
+        const autoParams = autoplay ? '&autoplay=1&mute=1' : '';
+        return `https://www.youtube.com/embed/${videoId}?rel=0&enablejsapi=1&origin=${origin}${autoParams}`;
     }
 
     function renderVideoStage(index, autoplay) {
@@ -325,10 +446,9 @@
 
         const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
         if (isHttp) {
-            const autoParam = autoplay ? '&autoplay=1' : '';
             stage.innerHTML = `
                 <iframe
-                    src="https://www.youtube.com/embed/${v.id}?rel=0${autoParam}"
+                    src="${buildYoutubeSrc(v.id, autoplay)}"
                     title="${v.title}"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerpolicy="strict-origin-when-cross-origin"
@@ -416,9 +536,25 @@
         const modalEl = document.getElementById('videoModal');
         const titleEl = document.getElementById('videoModalTitle');
         const stageEl = document.getElementById('modalVideoStage');
+        const ytBtn = document.getElementById('modalYoutubeBtn');
+        const reelBtn = document.getElementById('modalSwitchReelBtn');
         if (!modalEl || !stageEl) return;
 
         titleEl.innerHTML = `<i class="fas fa-play-circle text-danger"></i> ${v.title}`;
+
+        if (ytBtn) {
+            if (v.type === 'youtube') {
+                ytBtn.href = `https://www.youtube.com/watch?v=${v.id}`;
+                ytBtn.classList.remove('d-none');
+            } else {
+                ytBtn.classList.add('d-none');
+            }
+        }
+        if (reelBtn) {
+            reelBtn.classList.toggle('d-none', v.type === 'reel');
+        }
+
+        stopReelLoop();
 
         if (v.type === 'reel') {
             startReelPlayer(stageEl);
@@ -427,7 +563,7 @@
             if (isHttp) {
                 stageEl.innerHTML = `
                     <iframe
-                        src="https://www.youtube.com/embed/${v.id}?rel=0&autoplay=1"
+                        src="${buildYoutubeSrc(v.id, true)}"
                         title="${v.title}"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                         referrerpolicy="strict-origin-when-cross-origin"
@@ -450,11 +586,12 @@
         modal.show();
     };
 
-    // Clear modal iframe on close
+    // Clear modal iframe & reel timer on close
     document.addEventListener('DOMContentLoaded', () => {
         const modalEl = document.getElementById('videoModal');
         if (modalEl) {
             modalEl.addEventListener('hidden.bs.modal', () => {
+                stopReelLoop();
                 const stageEl = document.getElementById('modalVideoStage');
                 if (stageEl) stageEl.innerHTML = '';
             });

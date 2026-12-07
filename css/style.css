@@ -349,30 +349,62 @@ h1, h2, h3, h4, h5, h6, .font-heading {
     box-shadow: 0 3px 8px rgba(215, 25, 32, 0.25);
 }
 
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .navbar .navbar-brand {
+        padding-right: 32px;
+    }
+
+    .navbar .navbar-nav .nav-link {
+        margin-right: 12px;
+        font-size: 14px;
+    }
+}
+
 @media (max-width: 991.98px) {
     .navbar {
-        padding-left: 14px !important;
-        padding-right: 14px !important;
+        padding-left: 12px !important;
+        padding-right: 12px !important;
     }
 
     .navbar .navbar-brand {
         padding-left: 0 !important;
-        padding-right: 10px !important;
+        padding-right: 8px !important;
         background: transparent !important;
-        height: 66px !important;
+        height: 64px !important;
+        max-width: calc(100% - 96px);
+        min-width: 0;
     }
 
     .navbar .navbar-brand::after {
         display: none !important;
     }
 
+    .navbar .navbar-brand img {
+        height: 40px;
+        width: 40px;
+        margin-right: 8px;
+        flex-shrink: 0;
+    }
+
+    .navbar .navbar-brand .brand-text {
+        min-width: 0;
+        overflow: hidden;
+    }
+
     .navbar .navbar-brand .brand-title {
         color: var(--primary) !important;
-        font-size: 1.15rem !important;
+        font-size: 1.08rem !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .navbar .navbar-brand .brand-sub {
         color: var(--secondary) !important;
+        font-size: 8.5px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .navbar .navbar-nav .nav-link {
@@ -506,12 +538,15 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 @media (min-width: 992px) {
     .carousel-item.hero-slide-custom,
     .hero-desktop-view {
-        min-height: 585px;
+        position: relative;
+        min-height: 560px;
     }
 
     .carousel-item.hero-slide-custom img.hero-bg-img {
+        position: absolute;
+        inset: 0;
         width: 100%;
-        height: 610px;
+        height: 100%;
         object-fit: cover;
         object-position: center right;
         display: block;
@@ -524,15 +559,19 @@ h1, h2, h3, h4, h5, h6, .font-heading {
                 rgba(232, 241, 250, 0.74) 46%,
                 rgba(255, 255, 255, 0.25) 60%,
                 rgba(255, 255, 255, 0) 74%) !important;
-        padding: 0;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        right: 0;
+        padding: 36px 0;
+        position: relative;
+        inset: auto;
+        min-height: 560px;
         display: flex;
         align-items: center;
-        position: absolute;
     }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .hero-main-title { font-size: 2.25rem; }
+    .hero-ribbon-badge { font-size: 1.85rem; }
+    .hero-feature-item { padding: 0 6px; }
 }
 
 .hero-content-wrap {
@@ -1428,7 +1467,7 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 }
 
 .team-photo-wrap {
-    height: 290px;
+    aspect-ratio: 10 / 9;
     overflow: hidden;
     position: relative;
     background: #F1F5F9;
@@ -1438,7 +1477,7 @@ h1, h2, h3, h4, h5, h6, .font-heading {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: top center;
+    object-position: center 18%;
     transition: transform 0.4s ease;
 }
 
@@ -1717,10 +1756,94 @@ h1, h2, h3, h4, h5, h6, .font-heading {
     transform: translateY(0);
 }
 
+.about-main-img {
+    height: 360px;
+}
+
+.about-sub-img {
+    height: 172px;
+}
+
+.why-choose-img {
+    height: 360px;
+    object-fit: cover;
+}
+
+.ec-gallery-main {
+    height: 430px;
+}
+
+.ec-gallery-sub {
+    height: 260px;
+}
+
+.pd-modal-img-box {
+    background: radial-gradient(circle at center, #FFFFFF 0%, #F1F5F9 100%);
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 24px;
+    height: 270px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pd-modal-img-box img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+@media (min-width: 992px) {
+    #videoPlaylist {
+        max-height: 520px;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+}
+
+@media (max-width: 991.98px) {
+    #header-carousel .carousel-control-prev,
+    #header-carousel .carousel-control-next {
+        display: none;
+    }
+    #header-carousel .carousel-indicators {
+        margin-bottom: 0.4rem;
+    }
+    #header-carousel .carousel-indicators [data-bs-target] {
+        background-color: var(--primary);
+    }
+    .ec-gallery-main { height: 320px; }
+    .ec-gallery-sub { height: 220px; }
+}
+
 @media (max-width: 767.98px) {
-    .section-pad { padding: 56px 0; }
-    .section-heading { font-size: 1.75rem; }
-    .cta-card-box { padding: 44px 20px; }
+    .section-pad { padding: 52px 0; }
+    .section-heading { font-size: 1.7rem; }
+    .cta-card-box { padding: 40px 18px; border-radius: 18px; }
+    .map-frame { height: 280px; }
+    .form-card { padding: 22px 18px; }
     .btn-whatsapp-float span { display: none; }
-    .btn-whatsapp-float { width: 52px; padding: 0; justify-content: center; }
+    .btn-whatsapp-float { width: 50px; height: 50px; padding: 0; justify-content: center; right: 16px; bottom: 78px; }
+    .back-to-top { right: 16px; bottom: 20px; width: 44px; height: 44px; }
+}
+
+@media (max-width: 575.98px) {
+    .about-main-img { height: 230px; }
+    .about-sub-img { height: 108px; }
+    .why-choose-img { height: 240px; }
+    .about-exp-box { width: 100%; }
+    .product-img-stage { height: 145px; padding: 12px; }
+    .product-cat-badge { font-size: 0.62rem; padding: 3px 8px; top: 8px; left: 8px; }
+    .small-mobile-title { font-size: 0.84rem; line-height: 1.3; }
+    .hero-mobile-cards-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+    .hero-mobile-card { padding: 8px 2px; }
+    .hero-mobile-card span { font-size: 0.56rem; }
+    .hero-mobile-red-bar { gap: 4px; padding: 10px 4px; }
+    .hero-mobile-red-item { font-size: 0.56rem; }
+    .video-thumb-wrap { width: 92px; height: 58px; }
+    .ec-gallery-main { height: 230px; }
+    .ec-gallery-sub { height: 200px; }
+    .facts .fact-box { padding: 24px 12px; }
+    .facts .fact-num { font-size: 2.2rem; }
 }
